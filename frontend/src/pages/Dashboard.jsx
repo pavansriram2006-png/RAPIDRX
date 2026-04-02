@@ -588,9 +588,6 @@ function Dashboard() {
           <Link to="/pharmacy" className="btn btn-primary">
             Open Pharmacy Console
           </Link>
-          <Link to="/search" className="btn btn-secondary">
-            Browse Medicines
-          </Link>
         </div>
 
         <div className="orders-section">
