@@ -1,7 +1,21 @@
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List
 from datetime import datetime
-from models import UserRole, OrderStatus
+from models import UserRole, OrderStatus, PrescriptionStatus
+
+
+SUPPORTED_LANGUAGES = [
+    "english",
+    "hindi",
+    "marathi",
+    "tamil",
+    "telugu",
+    "bengali",
+    "kannada",
+    "malayalam",
+    "gujarati",
+    "punjabi",
+]
 
 
 # User Schemas
@@ -10,6 +24,7 @@ class UserBase(BaseModel):
     username: str
     full_name: str
     phone: str
+    preferred_language: str = Field(default="english", pattern="^(english|hindi|marathi|tamil|telugu|bengali|kannada|malayalam|gujarati|punjabi)$")
 
 
 class UserCreate(UserBase):
@@ -36,6 +51,18 @@ class User(UserBase):
     
     class Config:
         from_attributes = True
+
+
+class UserUpdate(BaseModel):
+    full_name: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    preferred_language: Optional[str] = Field(
+        default=None,
+        pattern="^(english|hindi|marathi|tamil|telugu|bengali|kannada|malayalam|gujarati|punjabi)$",
+    )
 
 
 class Token(BaseModel):
@@ -85,6 +112,8 @@ class MedicineBase(BaseModel):
     description: Optional[str] = None
     dosage_form: Optional[str] = None
     strength: Optional[str] = None
+    composition: Optional[str] = None
+    indications: Optional[str] = None
     requires_prescription: bool = False
 
 
@@ -158,6 +187,8 @@ class OrderBase(BaseModel):
     delivery_address: str
     delivery_latitude: float
     delivery_longitude: float
+    prescription_id: Optional[int] = None
+    doctor_approval_confirmed: bool = False
     is_emergency: bool = False
     notes: Optional[str] = None
 
@@ -191,8 +222,60 @@ class MedicineSearchQuery(BaseModel):
     latitude: float
     longitude: float
     max_distance_km: float = 10.0
+    symptoms: Optional[str] = None
+    composition: Optional[str] = None
 
 
 class MedicineAvailability(BaseModel):
     medicine: Medicine
     available_pharmacies: List[InventoryWithPharmacy]
+
+
+class MedicineSuggestion(BaseModel):
+    medicine: Medicine
+    confidence: float
+    match_reason: str
+
+
+class MedicineAlternative(BaseModel):
+    medicine: Medicine
+    available_pharmacies: List[InventoryWithPharmacy]
+    reason: str
+
+
+class SmartMedicineSearchResponse(BaseModel):
+    query: str
+    corrected_query: Optional[str] = None
+    matched_field: Optional[str] = None
+    medicine: Optional[Medicine] = None
+    available_pharmacies: List[InventoryWithPharmacy] = []
+    alternatives: List[MedicineAlternative] = []
+    suggestions: List[MedicineSuggestion] = []
+    low_stock: bool = False
+
+
+class Prescription(BaseModel):
+    id: int
+    user_id: int
+    file_name: str
+    mime_type: str
+    status: PrescriptionStatus
+    extracted_text: Optional[str] = None
+    extracted_medicines: Optional[List[str]] = None
+    reviewer_notes: Optional[str] = None
+    verified_by: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class PrescriptionVerifyRequest(BaseModel):
+    status: PrescriptionStatus
+    reviewer_notes: Optional[str] = None
+
+
+class PrescriptionUploadResponse(BaseModel):
+    prescription: Prescription
+    extracted_candidates: List[str] = []

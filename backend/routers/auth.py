@@ -35,12 +35,19 @@ async def register(user: UserCreate, db: Session = Depends(get_db)):
     
     # Create new user
     hashed_password = get_password_hash(user.password)
+    
+    # Owner/pharmacy/admin accounts always use English
+    preferred_language = user.preferred_language
+    if user.role in ["pharmacy", "owner", "admin"]:
+        preferred_language = "english"
+    
     db_user = User(
         email=user.email,
         username=user.username,
         hashed_password=hashed_password,
         full_name=user.full_name,
         phone=user.phone,
+        preferred_language=preferred_language,
         role=user.role,
         address=user.address,
         latitude=user.latitude,

@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 from database import get_db
 from models import User, UserRole
-from schemas import User as UserSchema
+from schemas import User as UserSchema, UserUpdate
 from auth import get_current_active_user, require_role
 
 router = APIRouter()
@@ -17,25 +17,23 @@ async def get_current_user_info(current_user: User = Depends(get_current_active_
 
 @router.put("/me", response_model=UserSchema)
 async def update_current_user(
-    full_name: str = None,
-    phone: str = None,
-    address: str = None,
-    latitude: float = None,
-    longitude: float = None,
+    user_update: UserUpdate,
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
     """Update current user information"""
-    if full_name:
-        current_user.full_name = full_name
-    if phone:
-        current_user.phone = phone
-    if address:
-        current_user.address = address
-    if latitude is not None:
-        current_user.latitude = latitude
-    if longitude is not None:
-        current_user.longitude = longitude
+    if user_update.full_name is not None:
+        current_user.full_name = user_update.full_name
+    if user_update.phone is not None:
+        current_user.phone = user_update.phone
+    if user_update.address is not None:
+        current_user.address = user_update.address
+    if user_update.latitude is not None:
+        current_user.latitude = user_update.latitude
+    if user_update.longitude is not None:
+        current_user.longitude = user_update.longitude
+    if user_update.preferred_language is not None:
+        current_user.preferred_language = user_update.preferred_language
     
     db.commit()
     db.refresh(current_user)

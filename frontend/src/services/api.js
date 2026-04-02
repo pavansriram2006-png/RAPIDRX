@@ -30,15 +30,32 @@ export const authAPI = {
   getCurrentUser: () => api.get('/users/me'),
 }
 
+export const userAPI = {
+  updateCurrentUser: (userData) => api.put('/users/me', userData),
+}
+
 // Medicine API
 export const medicineAPI = {
   searchMedicines: (query) => api.get(`/medicines?search=${query}`),
   searchNearby: (searchData) => api.post('/medicines/search-nearby', searchData),
+  smartSearch: (searchData) => api.post('/medicines/smart-search', searchData),
   getMedicineAvailability: (medicineId, latitude, longitude, maxDistance = 10) =>
     api.get(`/medicines/${medicineId}/availability`, {
       params: { latitude, longitude, max_distance_km: maxDistance },
     }),
   createMedicine: (medicineData) => api.post('/medicines', medicineData),
+}
+
+export const prescriptionAPI = {
+  upload: (formData) =>
+    api.post('/prescriptions/upload', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    }),
+  getMine: () => api.get('/prescriptions/me'),
+  getQueue: () => api.get('/prescriptions/queue'),
+  verify: (prescriptionId, data) => api.put(`/prescriptions/${prescriptionId}/verify`, data),
 }
 
 // Pharmacy API

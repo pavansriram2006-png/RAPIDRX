@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import init_db
-from routers import auth, users, pharmacies, medicines, orders
+from routers import auth, users, pharmacies, medicines, orders, prescriptions
 from websocket import websocket_router
 
 app = FastAPI(
@@ -25,6 +25,7 @@ app.include_router(users.router, prefix="/api/users", tags=["Users"])
 app.include_router(pharmacies.router, prefix="/api/pharmacies", tags=["Pharmacies"])
 app.include_router(medicines.router, prefix="/api/medicines", tags=["Medicines"])
 app.include_router(orders.router, prefix="/api/orders", tags=["Orders"])
+app.include_router(prescriptions.router, prefix="/api/prescriptions", tags=["Prescriptions"])
 app.include_router(websocket_router.router, prefix="/api/ws", tags=["WebSocket"])
 
 

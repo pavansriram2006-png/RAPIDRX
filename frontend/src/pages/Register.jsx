@@ -3,6 +3,19 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import './Auth.css'
 
+const languageOptions = [
+  { value: 'english', label: 'English' },
+  { value: 'hindi', label: 'Hindi' },
+  { value: 'marathi', label: 'Marathi' },
+  { value: 'tamil', label: 'Tamil' },
+  { value: 'telugu', label: 'Telugu' },
+  { value: 'bengali', label: 'Bengali' },
+  { value: 'kannada', label: 'Kannada' },
+  { value: 'malayalam', label: 'Malayalam' },
+  { value: 'gujarati', label: 'Gujarati' },
+  { value: 'punjabi', label: 'Punjabi' },
+]
+
 function Register() {
   const [formData, setFormData] = useState({
     email: '',
@@ -10,6 +23,7 @@ function Register() {
     password: '',
     full_name: '',
     phone: '',
+    preferred_language: 'english',
     role: 'user',
     address: '',
   })
@@ -32,8 +46,13 @@ function Register() {
     setError('')
     setLoading(true)
 
+    const payload = { ...formData }
+    if (payload.role !== 'user') {
+      delete payload.preferred_language
+    }
+
     try {
-      await register(formData)
+      await register(payload)
       setSuccess(true)
       setTimeout(() => {
         navigate('/login')
@@ -112,6 +131,24 @@ function Register() {
               required
             />
           </div>
+          {formData.role === 'user' && (
+            <div className="form-group">
+              <label htmlFor="preferred_language">Preferred Language</label>
+              <select
+                id="preferred_language"
+                name="preferred_language"
+                value={formData.preferred_language}
+                onChange={handleChange}
+                required
+              >
+                {languageOptions.map((language) => (
+                  <option key={language.value} value={language.value}>
+                    {language.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="form-group">
             <label htmlFor="role">Role</label>
             <select

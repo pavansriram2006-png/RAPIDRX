@@ -2,6 +2,13 @@
   margin-top: 30px;
 }
 
+.advanced-search-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
 .medicine-info {
   margin-bottom: 30px;
 }
@@ -9,6 +16,27 @@
 .medicine-info h2 {
   color: #667eea;
   margin-bottom: 15px;
+}
+
+.low-stock {
+  color: #c05621;
+  font-weight: 600;
+}
+
+.prescription-card {
+  margin-top: 24px;
+}
+
+.ocr-preview {
+  margin-top: 12px;
+}
+
+.suggestion-card {
+  margin-bottom: 20px;
+}
+
+.alternatives-section {
+  margin-top: 24px;
 }
 
 .pharmacy-list {

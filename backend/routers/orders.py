@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from typing import List
 from database import get_db
-from models import Order, OrderItem, User, Pharmacy, Inventory, OrderStatus, UserRole
+from models import Order, OrderItem, User, Pharmacy, Inventory, OrderStatus, UserRole, Medicine, Prescription, PrescriptionStatus
 from schemas import (
     OrderCreate,
     Order as OrderSchema,
@@ -46,6 +46,7 @@ async def create_order(
     # Validate inventory and calculate total
     total_amount = 0.0
     order_items_data = []
+    contains_prescription_medicine = False
     
     for item in order.items:
         inventory = db.query(Inventory).filter(
@@ -64,6 +65,10 @@ async def create_order(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Insufficient quantity for medicine ID {item.medicine_id}. Available: {inventory.quantity}"
             )
+
+        medicine = db.query(Medicine).filter(Medicine.id == item.medicine_id).first()
+        if medicine and medicine.requires_prescription:
+            contains_prescription_medicine = True
         
         item_total = inventory.price * item.quantity
         total_amount += item_total
@@ -73,15 +78,46 @@ async def create_order(
             "quantity": item.quantity,
             "price": inventory.price
         })
+
+    if contains_prescription_medicine:
+        if not order.prescription_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Prescription is required for one or more medicines in this order"
+            )
+
+        prescription = db.query(Prescription).filter(
+            Prescription.id == order.prescription_id,
+            Prescription.user_id == current_user.id
+        ).first()
+        if not prescription:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Prescription not found"
+            )
+
+        if prescription.status != PrescriptionStatus.APPROVED:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Prescription must be approved before checkout"
+            )
+
+        if not order.doctor_approval_confirmed:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Doctor approval confirmation is required for restricted medicines"
+            )
     
     # Create order
     db_order = Order(
         user_id=current_user.id,
         pharmacy_id=order.pharmacy_id,
+        prescription_id=order.prescription_id,
         delivery_address=order.delivery_address,
         delivery_latitude=order.delivery_latitude,
         delivery_longitude=order.delivery_longitude,
         distance_km=round(distance_km, 2),
+        doctor_approval_confirmed=order.doctor_approval_confirmed,
         is_emergency=order.is_emergency,
         notes=order.notes,
         total_amount=round(total_amount, 2),

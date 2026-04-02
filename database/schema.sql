@@ -5,6 +5,7 @@
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS prescriptions;
 DROP TABLE IF EXISTS inventory;
 DROP TABLE IF EXISTS medicines;
 DROP TABLE IF EXISTS pharmacies;
@@ -19,6 +20,7 @@ CREATE TABLE users (
     hashed_password VARCHAR(255) NOT NULL,
     full_name VARCHAR(255) NOT NULL,
     phone VARCHAR(50) NOT NULL,
+    preferred_language VARCHAR(50) NOT NULL DEFAULT 'english',
     role ENUM('user', 'pharmacy', 'owner', 'admin') DEFAULT 'user' NOT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     address TEXT,
@@ -62,10 +64,32 @@ CREATE TABLE medicines (
     description TEXT,
     dosage_form VARCHAR(100),
     strength VARCHAR(100),
+    composition TEXT,
+    indications TEXT,
     requires_prescription BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_medicines_name (name),
     INDEX idx_medicines_generic_name (generic_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Prescriptions Table
+CREATE TABLE prescriptions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    file_name VARCHAR(255) NOT NULL,
+    file_path TEXT NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending' NOT NULL,
+    extracted_text LONGTEXT,
+    extracted_medicines TEXT,
+    reviewer_notes TEXT,
+    verified_by INT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (verified_by) REFERENCES users(id) ON DELETE SET NULL,
+    INDEX idx_prescriptions_user (user_id),
+    INDEX idx_prescriptions_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Inventory Table
@@ -90,6 +114,7 @@ CREATE TABLE orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NOT NULL,
     pharmacy_id INT NOT NULL,
+    prescription_id INT,
     status ENUM('pending', 'accepted', 'preparing', 'out_for_delivery', 'delivered', 'cancelled') DEFAULT 'pending' NOT NULL,
     total_amount DOUBLE NOT NULL,
     delivery_address TEXT NOT NULL,
@@ -97,11 +122,13 @@ CREATE TABLE orders (
     delivery_longitude DOUBLE NOT NULL,
     distance_km DOUBLE,
     is_emergency BOOLEAN DEFAULT FALSE,
+    doctor_approval_confirmed BOOLEAN DEFAULT FALSE,
     notes TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (pharmacy_id) REFERENCES pharmacies(id) ON DELETE CASCADE,
+    FOREIGN KEY (prescription_id) REFERENCES prescriptions(id) ON DELETE SET NULL,
     INDEX idx_orders_user (user_id),
     INDEX idx_orders_pharmacy (pharmacy_id),
     INDEX idx_orders_status (status),

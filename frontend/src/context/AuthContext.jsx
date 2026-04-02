@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import { authAPI } from '../services/api'
+import { authAPI, userAPI } from '../services/api'
 
 const AuthContext = createContext(null)
 
@@ -49,6 +49,12 @@ export const AuthProvider = ({ children }) => {
     return response.data
   }
 
+  const updateProfile = async (userData) => {
+    const response = await userAPI.updateCurrentUser(userData)
+    setUser(response.data)
+    return response.data
+  }
+
   const logout = () => {
     localStorage.removeItem('token')
     setToken(null)
@@ -61,6 +67,7 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     register,
+    updateProfile,
     logout,
   }
 

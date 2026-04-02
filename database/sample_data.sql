@@ -2,12 +2,12 @@
 -- Run this after schema.sql to populate the database with test data
 
 -- Insert sample users (password is 'password123' hashed with bcrypt)
-INSERT INTO users (email, username, hashed_password, full_name, phone, role, address, latitude, longitude) VALUES
-('admin@rapidrx.com', 'admin', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'Admin User', '+919876543210', 'admin', 'Admin Office, Mumbai', 19.0760, 72.8777),
-('pharmacy1@example.com', 'pharmacy1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'City Pharmacy', '+919876543211', 'pharmacy', 'Shop 1, Main Street, Mumbai', 19.0825, 72.8827),
-('pharmacy2@example.com', 'pharmacy2', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'MedPlus Pharmacy', '+919876543212', 'pharmacy', 'Shop 5, Market Road, Mumbai', 19.0700, 72.8700),
-('user1@example.com', 'user1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'John Doe', '+919876543213', 'user', 'Apartment 101, Mumbai', 19.0760, 72.8777),
-('user2@example.com', 'user2', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'Jane Smith', '+919876543214', 'user', 'House 202, Mumbai', 19.0850, 72.8900);
+INSERT INTO users (email, username, hashed_password, full_name, phone, preferred_language, role, address, latitude, longitude) VALUES
+('admin@rapidrx.com', 'admin', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'Admin User', '+919876543210', 'english', 'admin', 'Admin Office, Mumbai', 19.0760, 72.8777),
+('pharmacy1@example.com', 'pharmacy1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'City Pharmacy', '+919876543211', 'english', 'pharmacy', 'Shop 1, Main Street, Mumbai', 19.0825, 72.8827),
+('pharmacy2@example.com', 'pharmacy2', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'MedPlus Pharmacy', '+919876543212', 'english', 'pharmacy', 'Shop 5, Market Road, Mumbai', 19.0700, 72.8700),
+('user1@example.com', 'user1', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'John Doe', '+919876543213', 'hindi', 'user', 'Apartment 101, Mumbai', 19.0760, 72.8777),
+('user2@example.com', 'user2', '$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewY5lW1QvPm7cu2C', 'Jane Smith', '+919876543214', 'marathi', 'user', 'House 202, Mumbai', 19.0850, 72.8900);
 
 -- Insert sample pharmacies
 INSERT INTO pharmacies (owner_id, name, license_number, address, latitude, longitude, phone, is_verified, is_open) VALUES
